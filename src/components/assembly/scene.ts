@@ -5,18 +5,13 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-import { parts, steps, type Focus, type Part, type Vec, type View } from '@/components/assembly/steps'
+import { type Focus, type Part, type Vec, type View } from '@/components/assembly/steps'
+import type { AssemblyDefinition } from './definition'
 
-const modelUrl = '/models/zlynka-assembly.glb'
 const transitionMs = 1100
 const highlight = new THREE.Color('#ffcc00')
 
 const plywood = '#dcbc8f'
-const colors: Record<string, string> = {
-  b04: '#d8b685', // front frame, a shade darker so the glued parts stand out
-  b05: '#d8b685',
-  b06: '#cdab7c', // back cover
-}
 
 type Body = {
   mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
@@ -67,8 +62,10 @@ export type AssemblyScene = {
 
 export function createAssemblyScene(
   container: HTMLElement,
+  definition: AssemblyDefinition,
   { onLoad, onError }: { onLoad: () => void; onError: () => void },
 ): AssemblyScene {
+  let { modelUrl, parts, steps, colors = {}, mirrorBodies = [] } = definition
   let renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -136,7 +133,7 @@ export function createAssemblyScene(
         if (!part) return
         object.geometry = toCreasedNormals(object.geometry, THREE.MathUtils.degToRad(35))
         object.material =
-          name === 'b28'
+          mirrorBodies.includes(name)
             ? new THREE.MeshStandardMaterial({ color: '#dfe7ec', metalness: 1, roughness: 0.04 })
             : new THREE.MeshStandardMaterial({ color: colors[name] ?? plywood, roughness: 0.72 })
         object.castShadow = object.receiveShadow = true

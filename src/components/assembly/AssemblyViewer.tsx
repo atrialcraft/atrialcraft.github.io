@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from '@heroicons/react/24/solid'
 
 import { createAssemblyScene, type AssemblyScene } from '@/components/assembly/scene'
-import { lastStep, steps } from '@/components/assembly/steps'
+import { zlynka } from './zlynka'
+import { verhnijSudok } from './verhnij-sudok'
 import { cn } from '@/lib/utils'
 
 /** How long each step stays on screen while playing */
@@ -16,7 +17,10 @@ const panelClass = 'rounded-2xl border border-border bg-card p-4 sm:p-6 dark:bg-
 const roundButton =
   'flex size-11 flex-none items-center justify-center rounded-full border border-border text-foreground transition hover:bg-muted disabled:opacity-30'
 
-export function AssemblyViewer() {
+export function AssemblyViewer({ model = 'zlynka' }: { model?: 'zlynka' | 'verhnij-sudok' }) {
+  const definition = model === 'verhnij-sudok' ? verhnijSudok : zlynka
+  const { steps } = definition
+  const lastStep = steps.length - 1
   let viewer = useRef<HTMLDivElement>(null)
   let scene = useRef<AssemblyScene | null>(null)
   let [step, setStep] = useState(0)
@@ -25,7 +29,10 @@ export function AssemblyViewer() {
 
   useEffect(() => {
     if (!viewer.current) return
-    scene.current = createAssemblyScene(viewer.current, {
+    setStatus('loading')
+    setStep(0)
+    setPlaying(false)
+    scene.current = createAssemblyScene(viewer.current, definition, {
       onLoad: () => setStatus('ready'),
       onError: () => setStatus('error'),
     })
@@ -33,7 +40,7 @@ export function AssemblyViewer() {
       scene.current?.dispose()
       scene.current = null
     }
-  }, [])
+  }, [definition])
 
   useEffect(() => {
     scene.current?.goTo(step)
@@ -50,7 +57,7 @@ export function AssemblyViewer() {
       step === 0 ? 900 : playDelay,
     )
     return () => clearTimeout(timer)
-  }, [playing, step, status])
+  }, [playing, step, status, lastStep])
 
   function togglePlay() {
     if (!playing && step >= lastStep) setStep(0)
@@ -114,18 +121,23 @@ export function AssemblyViewer() {
       </div>
 
       <div className="space-y-6">
+        {definition.notice && (
+          <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
+            {definition.notice}
+          </p>
+        )}
         <section className={panelClass}>
           <p className="text-xs font-semibold text-muted-foreground">
             {step === 0 ? 'Начало' : `Шаг ${String(step).padStart(2, '0')}`}
           </p>
           <h2 className="mt-1 text-lg font-semibold text-foreground">{current.title}</h2>
           <p className="mt-2 text-sm text-muted-foreground">{current.text}</p>
-          <Link
-            href="/instructions/zlynka"
+          {definition.instructionHref && <Link
+            href={definition.instructionHref}
             className="mt-4 inline-block text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition hover:decoration-foreground"
           >
             Инструкция с фото каждого шага
-          </Link>
+          </Link>}
         </section>
 
         <section className={panelClass}>
