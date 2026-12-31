@@ -19,7 +19,7 @@
     {
       "name": "«Мэрч»",
       "description": "Наборы наличников с самовывозом и доставкой",
-      "href": "https://smlerch.ru/",
+      "href": "https://smlerch.ru",
       "map": "https://yandex.ru/maps/org/merch/66181026323",
       "logo": "merch.webp"
     },
@@ -33,7 +33,7 @@
     {
       "name": "«Ретрушка»",
       "description": "Брянск, ул. 3-го Интернационала, 4",
-      "href": "https://www.retrushka.ru/",
+      "href": "https://retrushka.ru",
       "map": "https://yandex.ru/maps/org/retrushka/188804613712/",
       "logo": "retrushka.webp"
     }
