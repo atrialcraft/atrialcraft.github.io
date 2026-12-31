@@ -11,6 +11,7 @@ const telegramPixelId = process.env.NEXT_PUBLIC_TELEGRAM_PIXEL_ID
 declare global {
   interface Window {
     ym?: (id: number, method: string, ...args: Array<unknown>) => void
+    atrialAnalyticsStarted?: boolean
   }
 }
 
@@ -87,9 +88,17 @@ tgp('init', ${JSON.stringify(id)});`}
 
 export function Analytics() {
   let pathname = usePathname()
+  const privatePage =
+    pathname.startsWith('/editor-') || /^\/key(?:\/|\.html)?$/.test(pathname)
 
-  // Private tool — Верстак (/editor-…): no stats and no Webvisor recordings
-  if (pathname.startsWith('/editor-')) {
+  useEffect(() => {
+    if (!privatePage && (yandexMetrikaId || googleAnalyticsId || telegramPixelId)) {
+      window.atrialAnalyticsStarted = true
+    }
+  }, [privatePage])
+
+  // Never initialize analytics or session replay on tools that contain secrets.
+  if (privatePage) {
     return null
   }
 

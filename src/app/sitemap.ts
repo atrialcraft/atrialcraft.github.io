@@ -46,6 +46,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
     },
     {
+      url: `${siteUrl}/key`,
+      lastModified: new Date(),
+    },
+    {
       url: `${siteUrl}/market`,
       lastModified: new Date(),
     },
